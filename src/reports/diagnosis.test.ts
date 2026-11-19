@@ -46,14 +46,15 @@ describe('教练诊断报告', () => {
     expect(comparison.detail).toContain('预蹬地')
   })
 
-  it('根据冠军差异写入本次实际判断依据', () => {
+  it('依据来自规则参考值，冠军模型不再决定主诊断项', () => {
     const championComparison: ChampionComparison = {
       modelId: 'champion-v1',
       modelName: '冠军动作标准 v1',
       title: '与冠军动作存在明显差异',
-      summary: '当前最需要对齐的是“预蹬地胫骨角”。',
+      summary: '当前最需要对齐的是“落地缓冲幅度”。',
       closeness: 42,
-      priority: base.priority,
+      // 冠军模型指向另一项指标：报告不应被它带偏
+      priority: { ...base.priority!, id: 'landing-buffer', label: '落地缓冲幅度' },
       metrics: [
         {
           id: 'pre-push-shin',
@@ -68,8 +69,14 @@ describe('教练诊断报告', () => {
       ],
     }
     const report = buildCoachReport(base, { championComparison })
+    // 主诊断项取规则优先级（pre-push-shin），而非冠军模型给出的 landing-buffer
+    expect(report.priority).toBe('预蹬地小腿控制')
+    // 依据句只引用规则参考值，不出现冠军口径
     expect(report.evidence).toContain('本次预蹬地胫骨角为 4.0°')
-    expect(report.observation).toContain('属于明显差异')
+    expect(report.evidence).toContain('参考值为 18°')
+    expect(report.evidence).not.toContain('冠军')
+    // 数值不进教练口吻（由界面单独展示）
+    expect(report.observation).not.toContain('属于明显差异')
   })
 
   it('11 项指标都有专属文案，没有任何一项落到兜底模板', () => {

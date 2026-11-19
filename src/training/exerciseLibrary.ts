@@ -3,7 +3,13 @@ import type { MetricId } from '../biomechanics/types'
 /** 计次方式：次或秒（静态拉伸、原地激活类动作用秒）。 */
 export type ExerciseUnit = 'reps' | 'seconds'
 
-/** 单个训练动作：名称、针对指标、组数次数、组间休息与动作要领。 */
+/** 动作类型：技术分解（慢速/定格/无冲击）与完整跳跃。 */
+export type ExercisePattern = 'technique' | 'jump'
+
+/** 力量与冲击刺激等级，用于把「本课练了多少力量」变成可审计的字段。 */
+export type ExerciseImpact = 'none' | 'low' | 'moderate'
+
+/** 单个训练动作：名称、针对指标、组数次数、组间休息、动作要领与强度标注。 */
 export type Exercise = {
   id: string
   name: string
@@ -15,6 +21,10 @@ export type Exercise = {
   restSeconds: number
   /** 单组预计耗时（秒，含归位与调整），仅用于估算整节课时长。 */
   setSeconds: number
+  /** 技术分解还是完整跳跃。 */
+  pattern: ExercisePattern
+  /** 冲击/力量刺激等级；用于控制本课的力量混杂（见 干预实验设计方案 §〇之二）。 */
+  impact: ExerciseImpact
   cue: string
 }
 
@@ -36,41 +46,49 @@ export type Exercise = {
 export const EXERCISES: readonly Exercise[] = [
   {
     id: 'pause-pre-squat',
-    name: '停顿预蹲跳',
+    name: '停顿预蹲',
     targets: ['pre-squat-knee'],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'reps',
     sets: 3,
     reps: 5,
     restSeconds: 90,
     setSeconds: 35,
-    cue: '下蹲到位后停住半秒，再从脚底向上连续蹬伸，每次深度保持一致。',
+    cue: '下蹲到自感稳定的深度后停住两秒，感受脚底受力与躯干角度，不起跳。',
   },
   {
     id: 'ankle-knee-drive',
-    name: '原地踝膝蹬伸',
+    name: '慢速踝膝蹬伸',
     targets: ['pre-push-shin'],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 6,
     restSeconds: 90,
     setSeconds: 35,
-    cue: '脚掌完整受力，膝盖沿脚尖方向向前送，小腿不要过度后坐。',
+    cue: '脚掌完整受力，膝盖沿脚尖方向向前送；用慢速走出蹬伸轨迹，不离开地面。',
   },
   {
     id: 'hip-hinge-squat-jump',
-    name: '髋主导半蹲跳',
+    name: '髋主导半蹲',
     targets: ['pre-push-hip'],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'reps',
     sets: 3,
     reps: 6,
     restSeconds: 90,
     setSeconds: 35,
-    cue: '髋部向后坐但胸口保持控制，先找髋部发力，再追求速度。',
+    cue: '髋部向后坐但胸口保持控制，先找准髋部发力的位置，不要求速度。',
   },
   {
     id: 'continuous-vertical-jump',
     name: '连续纵跳',
     targets: ['takeoff-knee'],
+    pattern: 'jump',
+    impact: 'moderate',
     unit: 'reps',
     sets: 3,
     reps: 6,
@@ -82,6 +100,8 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'arm-backswing',
     name: '摆臂蓄力',
     targets: ['backward-arm'],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'reps',
     sets: 3,
     reps: 8,
@@ -91,30 +111,36 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'arm-forward-drive',
-    name: '快速前摆跳',
+    name: '快速前摆',
     targets: ['forward-arm'],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 8,
     restSeconds: 60,
     setSeconds: 30,
-    cue: '起跳瞬间手臂快速向前上方摆动，和蹬地保持同一拍。',
+    cue: '原地练摆臂节奏：后摆放松、前摆果断，和蹬地的节拍对上即可，不要求跳起来。',
   },
   {
     id: 'full-arm-swing-jump',
-    name: '连续摆臂跳',
+    name: '完整摆臂循环',
     targets: ['arm-swing-range'],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 8,
     restSeconds: 60,
     setSeconds: 32,
-    cue: '后摆放松、前摆果断，让摆臂形成完整连贯的幅度。',
+    cue: '后摆放松、前摆到位，把摆臂的完整幅度走出来；站姿完成即可。',
   },
   {
     id: 'landing-freeze',
     name: '落地定格',
     targets: ['landing-contact-knee'],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 5,
@@ -126,6 +152,8 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'landing-buffer-squat',
     name: '落地缓冲深蹲',
     targets: ['landing-lowest-knee'],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 6,
@@ -137,6 +165,8 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'buffer-jump',
     name: '缓冲跳跃',
     targets: ['landing-buffer'],
+    pattern: 'jump',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 6,
@@ -148,6 +178,8 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'single-leg-balance-squat',
     name: '单腿平衡蹲',
     targets: ['knee-asymmetry'],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'reps',
     sets: 3,
     reps: 6,
@@ -163,6 +195,8 @@ export const WARMUP_EXERCISES: readonly Exercise[] = [
     id: 'warmup-march',
     name: '原地摆臂小步跑',
     targets: [],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'seconds',
     sets: 2,
     reps: 90,
@@ -174,6 +208,8 @@ export const WARMUP_EXERCISES: readonly Exercise[] = [
     id: 'warmup-lunge-walk',
     name: '动态弓步走',
     targets: [],
+    pattern: 'technique',
+    impact: 'low',
     unit: 'reps',
     sets: 3,
     reps: 8,
@@ -185,6 +221,8 @@ export const WARMUP_EXERCISES: readonly Exercise[] = [
     id: 'warmup-arm-circle',
     name: '肩绕环与摆臂激活',
     targets: [],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'seconds',
     sets: 2,
     reps: 40,
@@ -200,6 +238,8 @@ export const COOLDOWN_EXERCISES: readonly Exercise[] = [
     id: 'cooldown-quad',
     name: '股四头肌拉伸',
     targets: [],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'seconds',
     sets: 2,
     reps: 30,
@@ -211,6 +251,8 @@ export const COOLDOWN_EXERCISES: readonly Exercise[] = [
     id: 'cooldown-hamstring',
     name: '腘绳肌拉伸',
     targets: [],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'seconds',
     sets: 2,
     reps: 30,
@@ -222,6 +264,8 @@ export const COOLDOWN_EXERCISES: readonly Exercise[] = [
     id: 'cooldown-calf-hip',
     name: '小腿与髋部拉伸',
     targets: [],
+    pattern: 'technique',
+    impact: 'none',
     unit: 'seconds',
     sets: 2,
     reps: 30,

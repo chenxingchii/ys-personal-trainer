@@ -17,6 +17,7 @@ import {
   Square,
   Trash2,
   UserRound,
+  Users,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
@@ -41,6 +42,7 @@ import { listReportsBySubject, saveReport, updateReport } from './storage/report
 import { buildExportPayload, downloadExport } from './storage/exportData'
 import { getAnonymousAthleteId } from './training/anonymousId'
 import { TrainingView } from './training/TrainingView'
+import { ClassGroupView } from './training/ClassGroupView'
 import championModelData from './reports/champion-v1.json'
 import {
   compareAnalysisToChampion,
@@ -58,12 +60,13 @@ type VideoInputProps = {
   onSelect: (file: File | null) => void
 }
 
-type AppView = 'home' | 'diagnosis' | 'history' | 'training' | 'movement'
+type AppView = 'home' | 'diagnosis' | 'history' | 'training' | 'class' | 'movement'
 
 const viewItems: Array<{ id: AppView; label: string; icon: typeof ClipboardList }> = [
   { id: 'diagnosis', label: '动作诊断', icon: ClipboardList },
   { id: 'history', label: '历史报告', icon: History },
   { id: 'training', label: '训练计划', icon: Dumbbell },
+  { id: 'class', label: '班级分组', icon: Users },
   { id: 'movement', label: '动作切换', icon: ArrowLeftRight },
 ]
 
@@ -743,16 +746,11 @@ function App() {
   const coachReport = useMemo(
     () =>
       jumpAnalysis && (!analysisQuality || !analysisQuality.blocked)
-        ? buildCoachReport(
-            championComparison?.priority
-              ? { ...jumpAnalysis, priority: championComparison.priority }
-              : jumpAnalysis,
-            {
-              championComparison,
-              previousAnalysis: previousAnalysisForReport,
-              assessment,
-            },
-          )
+        ? buildCoachReport(jumpAnalysis, {
+            championComparison,
+            previousAnalysis: previousAnalysisForReport,
+            assessment,
+          })
         : undefined,
     [analysisQuality, assessment, championComparison, jumpAnalysis, previousAnalysisForReport],
   )
@@ -980,6 +978,7 @@ function App() {
         {activeView === 'training' ? (
           <TrainingView analysis={jumpAnalysis ?? latestReport?.analysis} subject={activeSubject} />
         ) : null}
+        {activeView === 'class' ? <ClassGroupView /> : null}
         {activeView === 'movement' ? <MovementPlaceholder /> : null}
         {activeView === 'diagnosis' ? (
           <>

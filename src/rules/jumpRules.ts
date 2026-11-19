@@ -10,6 +10,15 @@ export type JumpRule = {
   tolerance: number
   weight: number
   hint: string
+  /**
+   * 该阈值的证据来源。
+   *
+   * 留空 = 该领域尚无公认规范区间，阈值由技术原理与专家复核确定，
+   * 论文中必须按「专家复核区间」表述，不得声称有文献标准值。
+   *
+   * 已填写的条目需能回溯到原文；只有综述转引的，必须标注 pending。
+   */
+  source?: string
 }
 
 export const JUMP_RULES: readonly JumpRule[] = [
@@ -80,10 +89,15 @@ export const JUMP_RULES: readonly JumpRule[] = [
     id: 'landing-contact-knee',
     label: '落地接触膝角',
     target: 155,
-    range: [145, 165],
+    // 上限从 165 收紧到 160：文献报告初始接触膝屈曲 <20°（即膝角 >160°）
+    // 与非接触性 ACL 损伤风险升高相关，超过此边界不应判为正常。
+    range: [145, 160],
     tolerance: 10,
     weight: 0.1,
     hint: '落地时保持膝盖有弹性的屈曲，避免完全锁死。',
+    source:
+      'Stiff landings 系统评价（Int J Environ Res Public Health 2021;18(7):3826, PMID 33917488）转引：初始接触膝屈曲 ≤20° 与非接触性 ACL 损伤风险升高相关。' +
+      '【pending】该数值为综述转引，原文尚未核对，投稿前须回溯原始研究。',
   },
   {
     id: 'landing-lowest-knee',
@@ -93,6 +107,9 @@ export const JUMP_RULES: readonly JumpRule[] = [
     tolerance: 15,
     weight: 0.1,
     hint: '落地后顺势屈膝吸收冲击，再逐步稳定身体。',
+    source:
+      '无直接文献阈值。依据：Limited hip and knee flexion during landing is associated with increased frontal plane knee motion' +
+      '（Clin Biomech 2010, PMID 19913961）报告的髋膝屈曲不足与额状面膝外翻增加的关联。【待补】具体区间需由本研究基线分布确定。',
   },
   {
     id: 'landing-buffer',
@@ -102,6 +119,9 @@ export const JUMP_RULES: readonly JumpRule[] = [
     tolerance: 10,
     weight: 0.05,
     hint: '接触到最低点之间留出适度缓冲，不要僵硬落地。',
+    source:
+      '“stiff landing”（僵硬落地）概念及髋 ROM 与损伤风险的剂量关系见 Stiff landings 系统评价' +
+      '（Int J Environ Res Public Health 2021;18(7):3826, PMID 33917488）。【待补】缓冲幅度的具体下限尚无公认值，需由本研究基线确定。',
   },
   {
     id: 'knee-asymmetry',
