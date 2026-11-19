@@ -36,15 +36,19 @@ export type TrainingPlan = {
   sections: PlanSection[]
 }
 
-/** 一节训练课的时长下限与上限（秒）。 */
-const MIN_TOTAL_SECONDS = 30 * 60
-const MAX_TOTAL_SECONDS = 60 * 60
+/**
+ * 一节训练课的时长下限与上限（秒）。
+ * 2026-11-03 按干预实验剂量调整：课内单次 15–30 分钟（原 30–60 分钟）。
+ * 依据：干预在体育课内进行，单次可用时段约 30 分钟，G1/G2 剂量须等量。
+ */
+const MIN_TOTAL_SECONDS = 15 * 60
+const MAX_TOTAL_SECONDS = 30 * 60
 /** 主体动作数量下限：指标较少时补足，避免整节课过短。 */
-const MIN_MAIN_EXERCISES = 4
+const MIN_MAIN_EXERCISES = 3
 /** 取偏离最明显的前若干项指标安排训练。 */
-const MAX_FOCUS_METRICS = 5
+const MAX_FOCUS_METRICS = 3
 /** 主体动作组数上限，用于满足最小时长。 */
-const MAX_MAIN_SETS = 5
+const MAX_MAIN_SETS = 4
 
 /**
  * 训练频率建议：两次课之间间隔 48–72 小时。

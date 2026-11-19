@@ -1,7 +1,7 @@
 ---
-type: inbox
-status: inbox
-para: inbox
+type: project
+status: active
+para: project
 created: 2026-09-02
 updated: 2026-09-02
 tags: [产品设计, MVP, AI, 立定跳远, MediaPipe]

@@ -1,7 +1,7 @@
 ---
-type: inbox
-status: inbox
-para: inbox
+type: project
+status: active
+para: project
 created: 2026-09-02
 tags: [技术方案, MVP, React, TypeScript, MediaPipe, Web]
 ---

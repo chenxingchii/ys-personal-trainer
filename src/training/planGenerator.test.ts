@@ -65,7 +65,7 @@ describe('训练方案生成', () => {
     expect(FREQUENCY_NOTE).toContain('48–72 小时')
   })
 
-  it('整节课时长落在 30–60 分钟', () => {
+  it('整节课时长落在 15–30 分钟', () => {
     const cases: MetricResult[][] = [
       [makeMetric('takeoff-knee', 150)],
       [makeMetric('backward-arm', -10), makeMetric('forward-arm', 60), makeMetric('arm-swing-range', 70)],
@@ -75,8 +75,8 @@ describe('训练方案生成', () => {
 
     for (const metrics of cases) {
       const { low, high } = parseMinutes(generateTrainingPlan(makeAnalysis(metrics)).totalMinutes)
-      expect(low).toBeGreaterThanOrEqual(30)
-      expect(high).toBeLessThanOrEqual(60)
+      expect(low).toBeGreaterThanOrEqual(15)
+      expect(high).toBeLessThanOrEqual(30)
     }
   })
 
@@ -85,7 +85,7 @@ describe('训练方案生成', () => {
 
     expect(plan.isMaintenance).toBe(true)
     expect(plan.focusMetrics).toEqual([])
-    expect(mainItems(plan).length).toBeGreaterThanOrEqual(4)
+    expect(mainItems(plan).length).toBeGreaterThanOrEqual(3)
   })
 
   it('同一个动作不会被重复安排', () => {
@@ -101,7 +101,7 @@ describe('训练方案生成', () => {
     const plan = generateTrainingPlan(undefined)
 
     expect(plan.isMaintenance).toBe(true)
-    expect(mainItems(plan).length).toBeGreaterThanOrEqual(4)
+    expect(mainItems(plan).length).toBeGreaterThanOrEqual(3)
   })
 
   it('同一指标偏离越严重，训练剂量越大', () => {
